@@ -21,14 +21,14 @@ object AppLocaleManager {
      * Migrates the existing MMKV language preference and restores it before the first activity.
      */
     fun initialize(context: Context) {
-        forceSimplifiedChinese()
+        persistLegacyPreference(Language.CHINA)
     }
 
     /**
      * Completes the one-time handoff after AppCompat has attached the activity context.
      */
     fun onActivityCreated(context: Context) {
-        persistLegacyPreference(Language.CHINA)
+        forceSimplifiedChinese()
     }
 
     /**
