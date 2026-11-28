@@ -21,31 +21,26 @@ object AppLocaleManager {
      * Migrates the existing MMKV language preference and restores it before the first activity.
      */
     fun initialize(context: Context) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            Api33.prepareMigration(context)
-        } else {
-            initializeCompat(context)
-        }
+        forceSimplifiedChinese()
     }
 
     /**
      * Completes the one-time handoff after AppCompat has attached the activity context.
      */
     fun onActivityCreated(context: Context) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            Api33.completeMigration(context)
-        } else {
-            syncLegacyPreference(AppCompatDelegate.getApplicationLocales().get(0)?.toLanguageTag())
-        }
+        persistLegacyPreference(Language.CHINA)
     }
 
     /**
      * Applies a language selected in the app and lets AppCompat recreate the current activity.
      */
     fun setApplicationLanguage(languageCode: String) {
-        val language = Language.fromCode(languageCode)
-        persistLegacyPreference(language)
-        AppCompatDelegate.setApplicationLocales(language.toLocaleList())
+        forceSimplifiedChinese()
+    }
+
+    private fun forceSimplifiedChinese() {
+        persistLegacyPreference(Language.CHINA)
+        AppCompatDelegate.setApplicationLocales(Language.CHINA.toLocaleList())
     }
 
     /**

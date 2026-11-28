@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name" translatable="false">AP</string>
+    <string name="title_import_confirm">导入配置？</string>
+    <string name="msg_import_confirm">外部链接想要导入配置或订阅。仅当你信任来源时才继续。</string>
+    <string name="action_import">导入</string>
     <string name="app_widget_name">开关</string>
     <string name="app_tile_name">开关</string>
     <string name="app_tile_first_use">初次使用此功能请先用 APP 添加配置</string>
@@ -590,4 +593,5 @@
     <string name="action_more">更多</string>
     <string name="action_clear">清除</string>
     <string name="connection_connected_tv">已连接</string>
+    <string name="sub_info_traffic">流量</string>
 </resources>
