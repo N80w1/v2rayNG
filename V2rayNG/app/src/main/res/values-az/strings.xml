@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">v2rayNG</string>
+    <string name="app_name" translatable="false">AP</string>
     <string name="app_widget_name">Keçid</string>
     <string name="app_tile_name">Keçid</string>
     <string name="app_tile_first_use">Bu funksiyanı istifadə etməzdən əvvəl tətbiqə profil əlavə edin.</string>
@@ -317,7 +317,6 @@
     <string name="title_translators">Tərcüməçilər</string>
     <string name="title_tg_channel">Telegram kanalı</string>
 
-    <string name="title_pref_promotion">Təşviqat</string>
 
     <string name="title_pref_auto_update_subscription">Abunəlikləri avtomatik yenilə</string>
     <string name="summary_pref_auto_update_subscription">Abunəliklərinizi arxa fonda təyin olunmuş intervallarla avtomatik yeniləyin. Cihazdan asılı olaraq bu funksiya həmişə işləməyə bilər</string>

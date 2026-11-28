@@ -73,6 +73,8 @@ class TaskerViewModel(application: Application) : BaseViewModel(application) {
             itemsList[position].label
         )
 
+        MmkvManager.encodeSettings(AppConfig.PREF_TASKER_ENABLED, true)
+
         return Intent().apply {
             putExtra(AppConfig.TASKER_EXTRA_BUNDLE, extraBundle)
             putExtra(AppConfig.TASKER_EXTRA_STRING_BLURB, blurb)
