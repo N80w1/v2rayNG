@@ -1,0 +1,66 @@
+name: Xray Auto Release
+
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  check-xray:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          submodules: 'recursive'
+          fetch-depth: '0'
+
+      - name: Check for a newer stable Xray core
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          LATEST=$(gh api repos/2dust/AndroidLibXrayLite/releases/latest -q .tag_name)
+          CURRENT=$(git -C AndroidLibXrayLite describe --tags --abbrev=0)
+          echo "latest=$LATEST current=$CURRENT"
+          echo "latest=$LATEST" >> "$GITHUB_OUTPUT"
+          if [ "$LATEST" != "$CURRENT" ]; then
+            echo "update=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "update=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Update Xray core and dispatch release build
+        if: steps.check.outputs.update == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LATEST: ${{ steps.check.outputs.latest }}
+        run: |
+          git -C AndroidLibXrayLite fetch --tags origin
+          git -C AndroidLibXrayLite checkout "$LATEST"
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          p = Path("V2rayNG/app/build.gradle.kts")
+          s = p.read_text()
+          s, n = re.subn(r"versionCode = (\d+)", lambda m: f"versionCode = {int(m.group(1)) + 1}", s, count=1)
+          assert n == 1
+          p.write_text(s)
+          m = re.search(r'versionName = "([^"]+)"', s)
+          Path("/tmp/version_name.txt").write_text(m.group(1))
+          PY
+          VERSION_NAME=$(cat /tmp/version_name.txt)
+          LAST_TAG=$(gh api "repos/${{ github.repository }}/releases/latest" -q .tag_name 2>/dev/null || echo "")
+          NEXT=$(python3 -c "import re,sys; m=re.search(r'-ap(\d+)$', sys.argv[1]); print(int(m.group(1))+1 if m else 1)" "$LAST_TAG")
+          NEW_TAG="v${VERSION_NAME}-ap${NEXT}"
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add AndroidLibXrayLite V2rayNG/app/build.gradle.kts
+          git commit -m "Update Xray core to $LATEST"
+          git push
+          gh workflow run build.yml --repo "${{ github.repository }}" -f release_tag="$NEW_TAG"
+          echo "Dispatched release build $NEW_TAG with Xray $LATEST"
