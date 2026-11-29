@@ -88,8 +88,8 @@ fun MainDrawerContent(drawerState: DrawerState, onNavigate: (MainDestination) ->
                         painter = painterResource(R.drawable.ap_logo),
                         contentDescription = null,
                         modifier = Modifier
-                            .size(96.dp)
-                            .clip(RoundedCornerShape(24.dp))
+                            .size(120.dp)
+                            .clip(RoundedCornerShape(28.dp))
                     )
                     Text(
                         text = "看见外面世界",
