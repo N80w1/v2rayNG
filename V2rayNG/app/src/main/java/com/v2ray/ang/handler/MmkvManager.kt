@@ -337,11 +337,22 @@ object MmkvManager {
             } else {
                 null
             }
-            val replacementSelection = ProfileReplacement.findSelectedReplacement(
-                profiles = profiles,
-                currentSelection = previousSelection,
-                selectedProfile = selectedProfile,
-            )
+            val replacedProfiles = replacedServers.associateWith(::decodeServerConfig)
+            val keptServers = if (append) {
+                emptyList()
+            } else {
+                (ProfileReplacement.findKeptManualProfiles(replacedProfiles, profiles.values) +
+                        ProfileReplacement.findKeptGroups(replacedProfiles, profiles.values)).distinct()
+            }
+            val replacementSelection = if (previousSelection != null && previousSelection in keptServers) {
+                previousSelection
+            } else {
+                ProfileReplacement.findSelectedReplacement(
+                    profiles = profiles,
+                    currentSelection = previousSelection,
+                    selectedProfile = selectedProfile,
+                )
+            }
 
             profiles.forEach { (guid, profile) ->
                 requireStorageWrite(
@@ -359,10 +370,7 @@ object MmkvManager {
             val serverList = if (append) {
                 decodeServerList(subscriptionId)
             } else {
-                ProfileReplacement.findKeptGroups(
-                    replacedProfiles = replacedServers.associateWith(::decodeServerConfig),
-                    profiles = profiles.values,
-                ).toMutableList()
+                keptServers.toMutableList()
             }
             val indexedServers = serverList.toHashSet()
             profiles.keys.forEach { guid ->

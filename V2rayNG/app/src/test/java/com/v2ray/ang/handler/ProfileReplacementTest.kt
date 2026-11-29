@@ -166,6 +166,39 @@ class ProfileReplacementTest {
         assertEquals(listOf("hand-made", "hand-made-chain"), result)
     }
 
+    @Test
+    fun `keeps hand-added profiles and drops subscription-owned ones`() {
+        val replaced = linkedMapOf(
+            "manual" to profile(remarks = "mine", server = "manual-host"),
+            "owned" to profile(remarks = "node", server = "host", fromSubscription = true),
+            "unreadable" to null,
+        )
+
+        val result = ProfileReplacement.findKeptManualProfiles(
+            replacedProfiles = replaced,
+            profiles = listOf(profile(remarks = "node", server = "host", fromSubscription = true)),
+        )
+
+        assertEquals(listOf("manual"), result)
+    }
+
+    @Test
+    fun `drops a legacy copy that the new batch imports again`() {
+        val replaced = linkedMapOf(
+            "legacy" to profile(remarks = "node", server = "host", port = "443", password = "secret"),
+            "renamed" to profile(remarks = "mine", server = "host", port = "443", password = "secret"),
+        )
+
+        val result = ProfileReplacement.findKeptManualProfiles(
+            replacedProfiles = replaced,
+            profiles = listOf(
+                profile(remarks = "node", server = "HOST", port = "443", password = "secret", fromSubscription = true)
+            ),
+        )
+
+        assertEquals(listOf("renamed"), result)
+    }
+
     private fun group(type: EConfigType, remarks: String) = ProfileItem.create(type).apply {
         this.remarks = remarks
     }
@@ -175,10 +208,12 @@ class ProfileReplacementTest {
         server: String = "",
         port: String = "",
         password: String = "",
+        fromSubscription: Boolean = false,
     ) = ProfileItem.create(EConfigType.VMESS).apply {
         this.remarks = remarks
         this.server = server
         this.serverPort = port
         this.password = password
+        this.fromSubscription = fromSubscription
     }
 }

@@ -92,6 +92,36 @@ internal object ProfileReplacement {
         }.keys.toList()
     }
 
+    /**
+     * Finds profiles the user added by hand that stay in the replaced group index.
+     *
+     * A subscription update replaces only profiles the subscription itself imported
+     * ([ProfileItem.fromSubscription]). Profiles stored before that flag existed
+     * read as hand-added, so a legacy copy that the new batch imports again (same
+     * type, remarks and endpoint) is dropped instead of duplicated.
+     */
+    fun findKeptManualProfiles(
+        replacedProfiles: Map<String, ProfileItem?>,
+        profiles: Collection<ProfileItem>,
+    ): List<String> {
+        return replacedProfiles.filter { (_, profile) ->
+            profile != null &&
+                    !profile.fromSubscription &&
+                    profiles.none { candidate -> isSameNode(candidate, profile) }
+        }.keys.toList()
+    }
+
+    private fun isSameNode(left: ProfileItem, right: ProfileItem): Boolean {
+        if (left.configType != right.configType) return false
+        if (!isSameText(left.server, right.server)) return false
+        if (!isSameText(left.serverPort, right.serverPort)) return false
+        if (!isSameText(left.password, right.password)) return false
+        val leftRemarks = left.remarks.trim()
+        val rightRemarks = right.remarks.trim()
+        return (leftRemarks.isEmpty() && rightRemarks.isEmpty()) ||
+                leftRemarks.equals(rightRemarks, ignoreCase = true)
+    }
+
     private fun isSameText(left: String?, right: String?): Boolean {
         if (left.isNullOrBlank() || right.isNullOrBlank()) return false
         return left.trim().equals(right.trim(), ignoreCase = true)

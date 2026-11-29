@@ -9,6 +9,7 @@ data class ProfileItem(
     val configVersion: Int = 4,
     val configType: EConfigType,
     var subscriptionId: String = "",
+    var fromSubscription: Boolean = false,
     var addedTime: Long = System.currentTimeMillis(),
 
     var remarks: String = "",
@@ -121,6 +122,7 @@ data class ProfileItem(
         copy(
             configVersion = 0,
             subscriptionId = "",
+            fromSubscription = false,
             addedTime = 0L,
             remarks = "",
             description = null

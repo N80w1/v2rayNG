@@ -245,7 +245,12 @@ object AngConfigManager {
      * @param append Whether to append the configurations.
      * @return The number of configurations parsed.
      */
-    private fun parseBatchConfig(servers: String?, subid: String, append: Boolean): Int {
+    private fun parseBatchConfig(
+        servers: String?,
+        subid: String,
+        append: Boolean,
+        fromSubscription: Boolean = false,
+    ): Int {
         try {
             if (servers == null) {
                 return 0
@@ -278,6 +283,7 @@ object AngConfigManager {
                     configs = allConfigs.map(::ParsedProfile),
                     subid = subid,
                     append = append,
+                    fromSubscription = fromSubscription,
                 )
             }
 
@@ -301,12 +307,14 @@ object AngConfigManager {
         configs: List<ParsedProfile>,
         subid: String,
         append: Boolean,
+        fromSubscription: Boolean,
     ) {
         val keyToProfile = linkedMapOf<String, ProfileItem>()
         val rawConfigs = mutableMapOf<String, String>()
 
         configs.forEach { parsed ->
             val key = Utils.getUuid()
+            parsed.profile.fromSubscription = fromSubscription
             keyToProfile[key] = parsed.profile
             parsed.rawConfig?.let { raw -> rawConfigs[key] = raw }
         }
@@ -327,7 +335,12 @@ object AngConfigManager {
      * @param append Whether to append the configurations.
      * @return The number of configurations parsed.
      */
-    private fun parseCustomConfigServer(server: String?, subid: String, append: Boolean): Int {
+    private fun parseCustomConfigServer(
+        server: String?,
+        subid: String,
+        append: Boolean,
+        fromSubscription: Boolean = false,
+    ): Int {
         if (server == null) {
             return 0
         }
@@ -349,7 +362,7 @@ object AngConfigManager {
                             rawConfig = JsonUtil.toJsonPretty(srv) ?: "",
                         )
                     }
-                    commitProfiles(configs, subid, append)
+                    commitProfiles(configs, subid, append, fromSubscription)
                     return configs.size
                 }
             } catch (e: ProfileStorageException) {
@@ -367,6 +380,7 @@ object AngConfigManager {
                     configs = listOf(ParsedProfile(config, server)),
                     subid = subid,
                     append = append,
+                    fromSubscription = fromSubscription,
                 )
                 return 1
             } catch (e: ProfileStorageException) {
@@ -384,6 +398,7 @@ object AngConfigManager {
                     configs = listOf(ParsedProfile(config, rawOutbound)),
                     subid = subid,
                     append = append,
+                    fromSubscription = fromSubscription,
                 )
                 return 1
             } catch (e: ProfileStorageException) {
@@ -401,6 +416,7 @@ object AngConfigManager {
                     configs = listOf(ParsedProfile(config, server)),
                     subid = subid,
                     append = append,
+                    fromSubscription = fromSubscription,
                 )
                 return 1
             } catch (e: ProfileStorageException) {
@@ -624,12 +640,12 @@ object AngConfigManager {
      * @return The number of configurations parsed.
      */
     private fun parseConfigViaSub(server: String?, subid: String, append: Boolean): Int {
-        var count = parseBatchConfig(Utils.decode(server), subid, append)
+        var count = parseBatchConfig(Utils.decode(server), subid, append, fromSubscription = true)
         if (count <= 0) {
-            count = parseBatchConfig(server, subid, append)
+            count = parseBatchConfig(server, subid, append, fromSubscription = true)
         }
         if (count <= 0) {
-            count = parseCustomConfigServer(server, subid, append)
+            count = parseCustomConfigServer(server, subid, append, fromSubscription = true)
         }
         return count
     }

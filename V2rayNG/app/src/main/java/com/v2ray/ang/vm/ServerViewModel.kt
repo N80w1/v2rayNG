@@ -87,6 +87,8 @@ class ServerViewModel(application: Application) : BaseViewModel(application) {
         if (config.subscriptionId.isEmpty() && !subscriptionId.isNullOrEmpty()) {
             config.subscriptionId = subscriptionId
         }
+        // A profile saved by hand is user-owned: subscription updates must not replace it.
+        config.fromSubscription = false
         val savedGuid = MmkvManager.encodeServerConfig(editGuid, config)
         toastSuccess(R.string.toast_success)
         onSaved(savedGuid, isRunning)
