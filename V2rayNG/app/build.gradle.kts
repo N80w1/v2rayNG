@@ -17,7 +17,7 @@ android {
         applicationId = "ap.apk"
         minSdk = 24
         targetSdk = 37
-        versionCode = 764
+        versionCode = 765
         versionName = "2.4.3"
 
         splits {
