@@ -43,20 +43,22 @@ jobs:
           git -C AndroidLibXrayLite fetch --tags origin
           git -C AndroidLibXrayLite checkout "$LATEST"
           python3 - <<'PY'
-          import re
+          import os, re
           from pathlib import Path
+          latest = os.environ["LATEST"]
+          version_name = latest[1:] if latest.startswith("v") else latest
+          assert re.fullmatch(r"\d+\.\d+\.\d+", version_name), f"Unexpected Xray version: {latest}"
           p = Path("V2rayNG/app/build.gradle.kts")
           s = p.read_text()
           s, n = re.subn(r"versionCode = (\d+)", lambda m: f"versionCode = {int(m.group(1)) + 1}", s, count=1)
           assert n == 1
+          s, n = re.subn(r'versionName = "[^"]+"', f'versionName = "{version_name}"', s, count=1)
+          assert n == 1
           p.write_text(s)
-          m = re.search(r'versionName = "([^"]+)"', s)
-          Path("/tmp/version_name.txt").write_text(m.group(1))
+          Path("/tmp/version_name.txt").write_text(version_name)
           PY
           VERSION_NAME=$(cat /tmp/version_name.txt)
-          LAST_TAG=$(gh api "repos/${{ github.repository }}/releases/latest" -q .tag_name 2>/dev/null || echo "")
-          NEXT=$(python3 -c "import re,sys; m=re.search(r'-ap(\d+)$', sys.argv[1]); print(int(m.group(1))+1 if m else 1)" "$LAST_TAG")
-          NEW_TAG="v${VERSION_NAME}-ap${NEXT}"
+          NEW_TAG="v${VERSION_NAME}"
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add AndroidLibXrayLite V2rayNG/app/build.gradle.kts
