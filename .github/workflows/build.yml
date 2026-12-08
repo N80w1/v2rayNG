@@ -147,6 +147,7 @@ jobs:
           file: release-files/*
           tag: ${{ inputs.release_tag }}
           file_glob: true
+          overwrite: true
 
       - name: Delete old releases
         env:
