@@ -312,9 +312,14 @@ object SettingsManager {
 
         try {
             val geo = arrayOf(AppConfig.GEOSITE_DAT, AppConfig.GEOIP_DAT, AppConfig.GEOIP_ONLY_CN_PRIVATE_DAT)
+            val bundledVersion = runCatching {
+                assets.open("geo_version.txt").bufferedReader().use { it.readText().trim() }
+            }.getOrNull()?.takeIf { it.isNotEmpty() }
+            val forceUpdate = bundledVersion != null &&
+                bundledVersion != MmkvManager.decodeSettingsString(AppConfig.PREF_GEO_BUNDLED_VERSION)
             assets.list("")
                 ?.filter { geo.contains(it) }
-                ?.filter { !File(extFolder, it).exists() }
+                ?.filter { forceUpdate || !File(extFolder, it).exists() }
                 ?.forEach {
                     val target = File(extFolder, it)
                     assets.open(it).use { input ->
@@ -324,6 +329,9 @@ object SettingsManager {
                     }
                     LogUtil.i(AppConfig.TAG, "Copied from apk assets folder to ${target.absolutePath}")
                 }
+            if (forceUpdate) {
+                MmkvManager.encodeSettings(AppConfig.PREF_GEO_BUNDLED_VERSION, bundledVersion)
+            }
         } catch (e: Exception) {
             LogUtil.e(ANG_PACKAGE, "asset copy failed", e)
         }

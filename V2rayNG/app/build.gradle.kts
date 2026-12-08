@@ -17,7 +17,7 @@ android {
         applicationId = "ap.apk"
         minSdk = 24
         targetSdk = 37
-        versionCode = 771
+        versionCode = 772
         versionName = "AP26.12.2"
         buildConfigField("String", "XRAY_VERSION", "\"26.12.2\"")
 

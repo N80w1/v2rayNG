@@ -80,6 +80,21 @@ jobs:
         fileName: 'libv2ray.aar'
         out-file-path: V2rayNG/app/libs/
 
+    - name: Download latest geo resource files
+      run: |
+        ASSETS=V2rayNG/app/src/main/assets
+        BASE=https://github.com/Loyalsoldier/v2ray-rules-dat/releases/latest/download
+        for f in geoip.dat geosite.dat; do
+          curl -fsSL "$BASE/$f" -o "$ASSETS/$f"
+          curl -fsSL "$BASE/$f.sha256sum" -o "/tmp/$f.sha256sum"
+          (cd "$ASSETS" && sha256sum -c "/tmp/$f.sha256sum")
+        done
+        curl -fsSL "https://raw.githubusercontent.com/Loyalsoldier/geoip/release/geoip-only-cn-private.dat" -o "$ASSETS/geoip-only-cn-private.dat"
+        test -s "$ASSETS/geoip-only-cn-private.dat"
+        TAG=$(curl -fsSL https://api.github.com/repos/Loyalsoldier/v2ray-rules-dat/releases/latest | python3 -c "import json,sys; print(json.load(sys.stdin)['tag_name'])")
+        echo "$TAG" > "$ASSETS/geo_version.txt"
+        ls -l "$ASSETS"/*.dat "$ASSETS/geo_version.txt"
+
     - name: Setup Java
       uses: actions/setup-java@v6
       with:
