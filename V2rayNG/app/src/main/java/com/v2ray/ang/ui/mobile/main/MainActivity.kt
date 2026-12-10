@@ -131,6 +131,13 @@ open class MainActivity : HelperBaseComponentActivity() {
     }
 
     private fun navigateTo(destination: MainDestination) {
+        if (destination == MainDestination.LoadBalance) {
+            val intent = Intent(this, ServerGroupActivity::class.java).apply {
+                putExtra("subscriptionId", mainViewModel.uiState.value.selectedGroupId)
+            }
+            profileEditorLauncher.launch(intent)
+            return
+        }
         val intent = when (destination) {
             MainDestination.Subscriptions -> Intent(this, SubSettingActivity::class.java)
             MainDestination.PerAppProxy -> Intent(this, PerAppProxyActivity::class.java)
@@ -138,6 +145,7 @@ open class MainActivity : HelperBaseComponentActivity() {
             MainDestination.UserAssets -> Intent(this, UserAssetActivity::class.java)
             MainDestination.Settings -> Intent(this, SettingsActivity::class.java)
             MainDestination.BackupRestore -> Intent(this, BackupActivity::class.java)
+            MainDestination.LoadBalance -> Intent(this, ServerGroupActivity::class.java)
         }
         settingsActivityLauncher.launch(intent)
     }

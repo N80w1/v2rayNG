@@ -43,6 +43,7 @@ enum class MainDestination(@DrawableRes val iconRes: Int, @StringRes val labelRe
     PerAppProxy(R.drawable.ic_per_apps_24dp, R.string.per_app_proxy_settings),
     Routing(R.drawable.ic_routing_24dp, R.string.routing_settings_title),
     UserAssets(R.drawable.ic_file_24dp, R.string.title_user_asset_setting),
+    LoadBalance(R.drawable.ic_share_24dp, R.string.title_load_balance),
     Settings(R.drawable.ic_settings_24dp, R.string.title_settings),
     BackupRestore(R.drawable.ic_restore_24dp, R.string.title_configuration_backup_restore)
 }
@@ -52,6 +53,7 @@ internal val primaryDrawerItems = listOf(
     MainDestination.PerAppProxy,
     MainDestination.Routing,
     MainDestination.UserAssets,
+    MainDestination.LoadBalance,
     MainDestination.Settings
 )
 

@@ -38,7 +38,7 @@
     <string name="menu_item_import_config_qrcode">扫描二维码</string>
     <string name="menu_item_import_config_clipboard">从剪贴板导入</string>
     <string name="menu_item_import_config_local">从本地导入</string>
-    <string name="menu_item_import_config_policy_group">添加 [策略组]</string>
+    <string name="menu_item_import_config_policy_group">添加 [负载均衡]</string>
     <string name="menu_item_import_config_proxy_chain">添加 [链式代理]</string>
     <string name="menu_item_import_config_manually_vmess">添加 [VMess]</string>
     <string name="menu_item_import_config_manually_vless">添加 [VLESS]</string>
@@ -53,7 +53,7 @@
     <string name="confirm_delete_duplicate_profiles">确定要删除当前显示的所有重复配置吗？</string>
     <string name="confirm_delete_invalid_profiles">请先测试配置。确定要删除当前显示的所有无效配置吗？</string>
     <string name="confirm_delete_profile">确定要删除此配置吗？</string>
-    <string name="confirm_delete_policy_group">确定要删除此策略组吗？</string>
+    <string name="confirm_delete_policy_group">确定要删除此负载均衡组吗？</string>
     <string name="confirm_delete_proxy_chain_member">确定要删除此代理链成员吗？</string>
     <string name="confirm_delete_routing_rule">确定要删除此路由规则吗？</string>
     <string name="confirm_delete_subscription_group">确定要删除此订阅组吗？</string>
@@ -457,7 +457,8 @@
     <string name="update_check_pre_release">检查预发布版本</string>
     <string name="update_checking_for_update">正在检查更新中…</string>
 
-    <string name="title_policy_group_type">策略组类型</string>
+    <string name="title_policy_group_type">负载均衡类型</string>
+    <string name="title_load_balance">负载均衡</string>
     <string name="title_policy_group_subscription_id">来自订阅分组</string>
     <string name="title_policy_group_subscription_filter">备注正则筛选</string>
     <string name="title_policy_group_test_outbounds">测试出站 (outbounds)</string>
