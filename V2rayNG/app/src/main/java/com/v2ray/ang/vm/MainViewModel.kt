@@ -144,6 +144,8 @@ class MainViewModel(
 
                 AppConfig.MSG_MEASURE_CONFIG_CANCEL -> MainServiceEvent.MeasureConfigCancelled(requestId)
 
+                AppConfig.MSG_SUB_UPDATE_FINISH -> MainServiceEvent.SubUpdateFinish
+
                 else -> null
             }
             event?.let { mainServiceEventChannel.trySend(it) }
@@ -286,6 +288,10 @@ class MainViewModel(
                     resetTestStatus()
                 }
             }
+
+            MainServiceEvent.SubUpdateFinish -> {
+                setupGroupTab(forceRefresh = true)
+            }
         }
     }
 
@@ -383,13 +389,11 @@ class MainViewModel(
             MainAction.RefreshGroups -> setupGroupTab(forceRefresh = true)
             MainAction.TestAllServers -> testAllRealPing(true)
             MainAction.TestRealAllServers -> testAllRealPing()
-            MainAction.CancelTesting -> cancelAllPing()
             MainAction.RemoveAllServers -> removeAllServerAsync()
             MainAction.RemoveDuplicateServers -> removeDuplicateServerAsync()
             MainAction.RemoveInvalidServers -> removeInvalidServerAsync()
             MainAction.SortByTestResults -> sortByTestResultsAsync()
             MainAction.UpdateSubscriptions -> importConfigViaSub(uiState.value.selectedGroupId)
-            is MainAction.UpdateGroupSubscription -> importConfigViaSub(action.groupId)
             MainAction.ExportAll -> exportAllAsync()
             is MainAction.SelectGroup -> subscriptionIdChanged(action.groupId)
             is MainAction.SelectServer -> updateSelectedGuid(action.guid)
@@ -670,10 +674,10 @@ class MainViewModel(
             withContext(ioDispatcher) {
                 try {
                     val result = if (subId.isEmpty()) {
-                        updateConfigViaSubAll()
+                        AngConfigManager.updateConfigViaSubAll()
                     } else {
                         val item = decodeSubscription(subId) ?: return@withContext
-                        updateConfigViaSub(SubscriptionCache(subId, item))
+                        AngConfigManager.updateConfigViaSub(SubscriptionCache(subId, item))
                     }
                     when {
                         result.successCount + result.failureCount + result.skipCount == 0 ->
@@ -822,7 +826,13 @@ class MainViewModel(
                 try {
                     sortByTestResultsInternal()
                     cacheMutex.withLock { groupDataCache.clear() }
-                    setupGroupTab(forceRefresh = true)
+                    setupGroupTab(forceRefresh = true).join()
+                    val selectedGroup = uiState.value.selectedGroupId
+                    val firstServer = loadGroup(selectedGroup).firstOrNull()?.guid
+                    if (firstServer != null) {
+                        val target = LocateTarget(selectedGroup, firstServer)
+                        _uiState.update { it.copy(locateTarget = target) }
+                    }
                 } catch (cancelled: CancellationException) {
                     throw cancelled
                 } catch (e: Exception) {
@@ -1180,11 +1190,7 @@ class MainViewModel(
         updateUI: Boolean
     ): Pair<Int, Int> = AngConfigManager.importBatchConfig(server, subscriptionId, updateUI)
 
-    private fun updateConfigViaSubAll(): SubscriptionUpdateResult =
-        AngConfigManager.updateConfigViaSubAll()
 
-    private fun updateConfigViaSub(subscriptionCache: SubscriptionCache): SubscriptionUpdateResult =
-        AngConfigManager.updateConfigViaSub(subscriptionCache)
 
     private fun shareNonCustomConfigsToClipboard(guids: List<String>): Int =
         AngConfigManager.shareNonCustomConfigsToClipboard(app, guids)
