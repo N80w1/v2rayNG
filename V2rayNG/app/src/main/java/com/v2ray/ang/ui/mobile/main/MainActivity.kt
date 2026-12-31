@@ -18,6 +18,7 @@ import com.v2ray.ang.enums.PermissionType
 import com.v2ray.ang.extension.toast
 import com.v2ray.ang.handler.SettingsChangeManager
 import com.v2ray.ang.handler.SettingsManager
+import com.v2ray.ang.helper.FileChooserHelper
 import com.v2ray.ang.ui.mobile.BackupActivity
 import com.v2ray.ang.ui.mobile.base.HelperBaseComponentActivity
 import com.v2ray.ang.vm.MainViewModel
@@ -49,6 +50,8 @@ open class MainActivity : HelperBaseComponentActivity() {
     protected val mainViewModel: MainViewModel by viewModels {
         MainViewModel.Factory(application)
     }
+
+    private val files = FileChooserHelper(this, onFileSelected = { mainViewModel.importConfigFile(it) })
 
     private val requestVpnPermission =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {

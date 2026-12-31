@@ -72,6 +72,7 @@ import com.v2ray.ang.ui.mobile.base.HelperBaseComponentActivity
 import com.v2ray.ang.ui.mobile.compose.AppTopBar
 import com.v2ray.ang.util.LogUtil
 import com.v2ray.ang.vm.ScannerViewModel
+import com.v2ray.ang.helper.FileChooserHelper
 import kotlinx.coroutines.launch
 import java.nio.ByteBuffer
 import java.util.concurrent.Executors
@@ -130,12 +131,12 @@ class ScannerActivity : HelperBaseComponentActivity() {
         finish()
     }
 
+    private val files = FileChooserHelper(this, onFileSelected = { uri ->
+        viewModel.decodeQrCodeFromUri(uri, contentResolver)
+    })
+
     private fun showFileChooser() {
-        launchFileChooser("image/*") { uri ->
-            if (uri != null) {
-                viewModel.decodeQrCodeFromUri(uri, contentResolver)
-            }
-        }
+        files.launch("image/*")
     }
 }
 

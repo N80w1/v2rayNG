@@ -30,9 +30,9 @@ class FileChooserHelper(
         }
     }
 
-    fun launch() {
+    fun launch(mimeType: String = "*/*") {
         val intent = Intent(Intent.ACTION_GET_CONTENT).apply {
-            type = "*/*"
+            type = mimeType
             addCategory(Intent.CATEGORY_OPENABLE)
         }
 

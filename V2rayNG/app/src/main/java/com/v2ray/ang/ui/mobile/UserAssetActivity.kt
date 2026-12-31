@@ -1,6 +1,9 @@
 package com.v2ray.ang.ui.mobile
 
 import android.content.Intent
+import com.v2ray.ang.helper.FileChooserHelper
+import android.provider.OpenableColumns
+import android.net.Uri
 import android.text.format.DateFormat
 import android.text.format.Formatter
 import androidx.activity.viewModels
@@ -79,10 +82,7 @@ class UserAssetActivity : HelperBaseComponentActivity() {
 
     private val viewModel: UserAssetViewModel by viewModels()
     private val extDir by lazy { File(Utils.userAssetPath(this)) }
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-    }
+    private val files = FileChooserHelper(this, onFileSelected = { uri -> showFileChooser(uri) })
 
     @Composable
     override fun ScreenContent() {
