@@ -17,9 +17,9 @@ android {
         applicationId = "ap.apk"
         minSdk = 24
         targetSdk = 37
-        versionCode = 775
-        versionName = "AP26.12.22"
-        buildConfigField("String", "XRAY_VERSION", "\"26.12.22\"")
+        versionCode = 776
+        versionName = "AP26.12.31"
+        buildConfigField("String", "XRAY_VERSION", "\"26.12.31\"")
 
         splits {
             abi {
