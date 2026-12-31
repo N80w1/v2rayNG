@@ -116,7 +116,7 @@ open class MainActivity : HelperBaseComponentActivity() {
             MainAction.ToggleService -> handleFabAction()
             MainAction.TestCurrentServer -> handleLayoutTestClick()
             MainAction.ImportQRcode -> importQRcode()
-            MainAction.ImportConfigLocal -> importConfigLocal()
+            MainAction.ImportConfigLocal -> files.launch()
             is MainAction.ImportManually -> importManually(action.type)
             MainAction.RestartService -> LauncherManager.restartServiceOrStart(this, ::requestServiceStart)
             MainAction.LocateSelectedServer -> mainViewModel.triggerLocateSelectedServer()
@@ -211,19 +211,6 @@ open class MainActivity : HelperBaseComponentActivity() {
         launchQRCodeScanner { scanResult ->
             if (scanResult != null) {
                 mainViewModel.onAction(MainAction.ImportBatchConfig(scanResult))
-            }
-        }
-    }
-
-    private fun importConfigLocal() {
-        launchFileChooser { uri ->
-            if (uri == null) return@launchFileChooser
-            try {
-                contentResolver.openInputStream(uri)?.bufferedReader()?.use { reader ->
-                    mainViewModel.onAction(MainAction.ImportBatchConfig(reader.readText()))
-                }
-            } catch (e: Exception) {
-                LogUtil.e(AppConfig.TAG, "Failed to read content from URI", e)
             }
         }
     }

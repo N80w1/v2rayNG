@@ -1,9 +1,6 @@
 package com.v2ray.ang.ui.mobile
 
 import android.content.Intent
-import android.net.Uri
-import android.os.Bundle
-import android.provider.OpenableColumns
 import android.text.format.DateFormat
 import android.text.format.Formatter
 import androidx.activity.viewModels
@@ -99,7 +96,7 @@ class UserAssetActivity : HelperBaseComponentActivity() {
             geoFilesSourcesList = AppConfig.GEO_FILES_SOURCES.toList(),
             onBackClick = { finish() },
             onGeoSourceSelected = { value -> viewModel.setGeoFilesSource(value, extDir) },
-            onAddFileClick = { showFileChooser() },
+            onAddFileClick = files::launch,
             onAddUrlClick = { startActivity(Intent(this, UserAssetUrlActivity::class.java)) },
             onAddQrcodeClick = { importAssetFromQRcode() },
             onDownloadClick = { viewModel.downloadGeoFilesAndRefresh(extDir) },
@@ -117,11 +114,7 @@ class UserAssetActivity : HelperBaseComponentActivity() {
         viewModel.reload(extDir)
     }
 
-    private fun showFileChooser() {
-        launchFileChooser { uri ->
-            if (uri == null) {
-                return@launchFileChooser
-            }
+    private fun showFileChooser(uri: android.net.Uri) {
 
             val assetId = Utils.getUuid()
             runCatching {
@@ -141,7 +134,6 @@ class UserAssetActivity : HelperBaseComponentActivity() {
                 toastError(R.string.toast_asset_copy_failed)
                 MmkvManager.removeAssetUrl(assetId)
             }
-        }
     }
 
     private fun copyFile(uri: Uri): String {
